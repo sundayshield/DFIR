@@ -1,0 +1,1 @@
+Six fully documented phases with every command, hash, domain, and tool in place. Includes a complete attack chain diagram, a full IOC summary table with all hashes and C2 infrastructure, and a 12-entry MITRE ATT&CK mapping table that covers every technique the attacker used.
