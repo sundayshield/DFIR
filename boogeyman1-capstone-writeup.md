@@ -26,8 +26,8 @@
 
 ## Scenario
 
-**Victim:** Juliana — Finance Department  
-**Incident:** Juliana received a phishing email containing a malicious attachment. The attacker used the attachment to gain initial access, enumerate the system, harvest credentials, and exfiltrate sensitive financial data — including a KeePass database containing credit card information.
+**Victim:** Juliana from Finance Department  
+**Incident:** Juliana received a phishing email containing a malicious attachment. The attacker used the attachment to gain initial access, enumerate the system, harvest credentials, and exfiltrate sensitive financial data, including a KeePass database containing credit card information.
 
 **Role:** Incident Responder — analyze all captured artifacts to reconstruct the full attack chain from initial phishing delivery to data exfiltration.
 
@@ -73,8 +73,8 @@ The investigation began with the phishing email received by Juliana.
 
 The email carried a **ZIP archive**. Inside the ZIP:
 
-- A password was provided by the attacker to unlock the archive — a deliberate social engineering technique to bypass email gateway scanning (password-protected ZIPs cannot be scanned by most email security tools)
-- Inside the ZIP: a **`.lnk` file** — a Windows shortcut binary disguised as a legitimate document
+- A password was provided by the attacker to unlock the archive, a deliberate social engineering technique to bypass email gateway scanning (password-protected ZIPs cannot be scanned by most email security tools)
+- Inside the ZIP: a **`.lnk` file**, a Windows shortcut binary disguised as a legitimate document
 
 > **Analyst note:** Password-protected ZIP attachments are a well-documented phishing evasion technique. The password is included in the email body to appear helpful while preventing automated sandbox detonation of the payload.
 
@@ -84,7 +84,7 @@ The email carried a **ZIP archive**. Inside the ZIP:
 
 **Tool:** LNKPARSE
 
-Windows `.lnk` (shortcut) files can contain embedded command-line arguments that execute malicious code when clicked — appearing to the victim as a normal file.
+Windows `.lnk` (shortcut) files can contain embedded command-line arguments that execute malicious code when clicked, appearing to the victim as a normal file.
 
 ```bash
 lnkparse <filename>.lnk
@@ -92,9 +92,9 @@ lnkparse <filename>.lnk
 
 ### Finding
 
-Parsing the `.lnk` file revealed **embedded command-line arguments** — the attacker had hidden a malicious execution command inside what appeared to be a shortcut file. When Juliana opened it, the hidden command executed silently.
+Parsing the `.lnk` file revealed **embedded command-line arguments**, the attacker had hidden a malicious execution command inside what appeared to be a shortcut file. When Juliana opened it, the hidden command executed silently.
 
-> **Why LNK files?** They are native Windows file types — trusted by the OS, rendered with familiar icons, and not blocked by default security policies. Attackers use them to smuggle execution commands past user suspicion and endpoint controls.
+> **Why LNK files?** They are native Windows file types, trusted by the OS, rendered with familiar icons, and not blocked by default security policies. Attackers use them to smuggle execution commands past user suspicion and endpoint controls.
 
 ---
 
@@ -183,7 +183,7 @@ Filtered DNS traffic directed to the attacker's infrastructure:
 Wireshark filter: dns && ip.dst == 167.71.211.113
 ```
 
-The stolen data was split across multiple DNS queries — each query containing a fragment of the encoded data. To reassemble:
+The stolen data was split across multiple DNS queries, each query containing a fragment of the encoded data. To reassemble:
 
 **Step 4a — Extract and assemble DNS query strings using TShark:**
 
@@ -304,13 +304,13 @@ Reconstructing the exfiltrated KeePass database from fragmented DNS queries was 
 
 ## Key Learnings
 
-1. **Patience is an analyst skill.** When a tool or technique is unfamiliar, rushing produces wrong conclusions. Slowing down — understanding the tool's logic before applying it — produces accurate results.
+1. **Patience is an analyst skill.** When a tool or technique is unfamiliar, rushing produces wrong conclusions. Slowing down, understanding the tool's logic before applying it, produces accurate results.
 
-2. **You don't need to know everything. You need to know what the problem requires.** `jq`, `tshark`, LNKPARSE — none of these need to be memorized in full. Understanding *what each tool is for* and *how to apply it to the specific artifact* is what matters.
+2. **You don't need to know everything. You need to know what the problem requires.** `jq`, `tshark`, LNKPARSE, none of these need to be memorized in full. Understanding *what each tool is for* and *how to apply it to the specific artifact* is what matters.
 
 3. **DNS is not just for name resolution — it's a data channel.** DNS-based exfiltration works precisely because DNS traffic is trusted, rarely inspected deeply, and almost never blocked. Recognizing encoded data in DNS queries is a critical detection skill.
 
-4. **Password-protected ZIPs are a deliberate evasion technique, not a security feature.** When an attacker provides the password in the email, the protection isn't for the victim — it's to prevent email gateways from scanning the payload.
+4. **Password-protected ZIPs are a deliberate evasion technique, not a security feature.** When an attacker provides the password in the email, the protection isn't for the victim, it's to prevent email gateways from scanning the payload.
 
 5. **Every tool in the chain serves a purpose.** The attacker used: `.lnk` for execution, Seatbelt for enumeration, `sq3.exe` for data access, `nslookup` for exfiltration. Understanding *why* each tool was chosen reveals the attacker's intent and capability level.
 
@@ -333,9 +333,9 @@ Reconstructing the exfiltrated KeePass database from fragmented DNS queries was 
 
 ## Real-World Application
 
-Phishing remains the most common initial access vector in real-world breaches. The techniques documented in this capstone — password-protected ZIP attachments, `.lnk` file abuse, DNS-based exfiltration — appear consistently in threat intelligence reports from groups targeting financial institutions.
+Phishing remains the most common initial access vector in real-world breaches. The techniques documented in this capstone, password-protected ZIP attachments, `.lnk` file abuse, DNS-based exfiltration, appear consistently in threat intelligence reports from groups targeting financial institutions.
 
-DNS exfiltration in particular is used by advanced threat actors because it bypasses perimeter controls that focus on HTTP/HTTPS traffic. Detecting it requires analysts who know how to filter DNS traffic by destination, extract query name fields, and recognize encoded data patterns — exactly the skills built in this investigation.
+DNS exfiltration in particular is used by advanced threat actors because it bypasses perimeter controls that focus on HTTP/HTTPS traffic. Detecting it requires analysts who know how to filter DNS traffic by destination, extract query name fields, and recognize encoded data patterns, exactly the skills built in this investigation.
 
 The ability to reconstruct a KeePass database from fragmented DNS queries and recover its contents demonstrates end-to-end forensic thinking: from network artifact to actionable finding.
 
