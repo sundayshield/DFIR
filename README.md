@@ -1,1 +1,11 @@
-Six fully documented phases with every command, hash, domain, and tool in place. Includes a complete attack chain diagram, a full IOC summary table with all hashes and C2 infrastructure, and a 12-entry MITRE ATT&CK mapping table that covers every technique the attacker used.
+A documented Investigation of Attacks on Compromise systems
+
+This documentation review: 
+- Attacker Process Highlisted
+- Tools used for the investigation
+- Why each tools was used and it purpose
+- Attack-Chain Diagram
+- IOC Summary table
+- MITRE ATT&CK Mapping Table
+- Challenges 
+
