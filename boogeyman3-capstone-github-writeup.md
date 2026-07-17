@@ -33,13 +33,13 @@
 **Incident Period:** August 29–30, 2023  
 **Investigation Tool:** Elastic SIEM (full investigation)
 
-The attacker did not target the CEO directly from the start. They first compromised an employee's system and **waited** — operating silently until the right moment to expand the attack toward the highest-value target in the organization.
+The attacker did not target the CEO directly from the start. They first compromised an employee's system and **waited**, operating silently until the right moment to expand the attack toward the highest-value target in the organization.
 
-On August 29, 2023, the CEO received a phishing email with a PDF attachment. The "PDF" was embedded inside an **ISO payload** and was actually an **HTML Application (HTA)** file — a filetype capable of executing code while appearing to be a document.
+On August 29, 2023, the CEO received a phishing email with a PDF attachment. The "PDF" was embedded inside an **ISO payload** and was actually an **HTML Application (HTA)** file, a filetype capable of executing code while appearing to be a document.
 
 Over 48 hours, the attacker moved from initial access on the CEO's workstation to credential dumping, lateral movement to a second machine, domain controller compromise, and ransomware deployment.
 
-> **Analyst note:** This attack demonstrates **patient, deliberate threat actor behavior** — the hallmark of an advanced persistent threat (APT). The attacker established a foothold first, waited, then escalated when conditions were favorable. Every connected system in an organization is a potential stepping stone.
+> **Analyst note:** This attack demonstrates **patient, deliberate threat actor behavior**, the hallmark of an advanced persistent threat (APT). The attacker established a foothold first, waited, then escalated when conditions were favorable. Every connected system in an organization is a potential stepping stone.
 
 ---
 
@@ -49,7 +49,7 @@ Over 48 hours, the attacker moved from initial access on the CEO's workstation t
 |------|---------|
 | **Elastic SIEM** | Full investigation — process logs, command-line analysis, lateral movement tracing |
 
-**Investigation approach:** All phases of this investigation were conducted entirely within Elastic. No external forensic tools were required — the SIEM log data was sufficient to reconstruct the complete attack chain from initial access to ransomware deployment.
+**Investigation approach:** All phases of this investigation were conducted entirely within Elastic. No external forensic tools were required, the SIEM log data was sufficient to reconstruct the complete attack chain from initial access to ransomware deployment.
 
 ---
 
@@ -78,7 +78,7 @@ process.command_line: *ntlm*
 process.command_line: *.ps1* OR *cat*
 ```
 
-> **Key technique:** Sorting the command-line timeline in descending order allowed each attacker action to be traced sequentially — establishing which process followed which and building the full execution chain chronologically.
+> **Key technique:** Sorting the command-line timeline in descending order allowed each attacker action to be traced sequentially, establishing which process followed which and building the full execution chain chronologically.
 
 ---
 
@@ -97,11 +97,11 @@ process.command_line: *.ps1* OR *cat*
 
 ### How the ISO Payload Works
 
-The attacker delivered the payload as an **ISO file** — a disk image format. When mounted on Windows, ISO files appear as a drive. Inside the ISO was what appeared to be a PDF but was actually an **HTA (HTML Application)** file.
+The attacker delivered the payload as an **ISO file**, a disk image format. When mounted on Windows, ISO files appear as a drive. Inside the ISO was what appeared to be a PDF but was actually an **HTA (HTML Application)** file.
 
-HTA files execute using `mshta.exe` — a legitimate Windows binary. They can run scripts (VBScript, JavaScript) with elevated trust, bypassing many standard security controls that would flag a `.js` or `.vbs` file.
+HTA files execute using `mshta.exe`, a legitimate Windows binary. They can run scripts (VBScript, JavaScript) with elevated trust, bypassing many standard security controls that would flag a `.js` or `.vbs` file.
 
-> **Why ISO?** Email security gateways often scan common attachment types (.exe, .zip, .doc). ISO files frequently bypass these filters. Mounting an ISO requires no special software on modern Windows — it opens with a double-click, making it a seamless delivery vehicle for malicious payloads.
+> **Why ISO?** Email security gateways often scan common attachment types (.exe, .zip, .doc). ISO files frequently bypass these filters. Mounting an ISO requires no special software on modern Windows, it opens with a double-click, making it a seamless delivery vehicle for malicious payloads.
 
 ---
 
@@ -138,7 +138,7 @@ The copied file was then executed as a DLL:
 
 ### Step 3 — Scheduled Task for Persistence
 
-The payload created a scheduled task named **Review** — ensuring `review.dat` would re-execute automatically on reboot or logon, establishing persistent access from the first moment of compromise.
+The payload created a scheduled task named **Review**, ensuring `review.dat` would re-execute automatically on reboot or logon, establishing persistent access from the first moment of compromise.
 
 **C2 communication:** The implanted file communicated outbound on:
 
@@ -158,7 +158,7 @@ To gain Administrator-level privileges without triggering a UAC (User Account Co
 fodhelper.exe
 ```
 
-`fodhelper.exe` is a legitimate Windows binary that runs with high integrity by default and can be abused to bypass UAC — allowing the attacker to elevate privileges silently without the user seeing a UAC dialog box.
+`fodhelper.exe` is a legitimate Windows binary that runs with high integrity by default and can be abused to bypass UAC, allowing the attacker to elevate privileges silently without the user seeing a UAC dialog box.
 
 > **Why fodhelper?** It is a well-documented UAC bypass that works on many Windows versions. Because it is a signed Windows binary, it is trusted by the OS and many security tools. The attacker used it specifically to avoid triggering any privilege escalation alert.
 
@@ -174,7 +174,7 @@ With elevated privileges established, the attacker downloaded a credential dumpi
 https://github.com/gentilkiwi/mimikatz/releases/download/2.2.0-20220919/mimikatz_trunk.zip
 ```
 
-**Tool:** Mimikatz — one of the most widely used post-exploitation tools for extracting credentials from Windows memory (LSASS process), including plaintext passwords, NTLM hashes, and Kerberos tickets.
+**Tool:** Mimikatz, one of the most widely used post-exploitation tools for extracting credentials from Windows memory (LSASS process), including plaintext passwords, NTLM hashes, and Kerberos tickets.
 
 ### Credentials Harvested
 
@@ -188,7 +188,7 @@ process.command_line: *ntlm*
 | Username | `itadmin` |
 | NTLM Hash | `F84769D250EB95EB2D7D8B4A1C5613F2` |
 
-> **NTLM hash significance:** In Windows environments, NTLM hashes can be used directly for authentication without knowing the plaintext password — a technique known as **Pass-the-Hash**. The attacker did not need to crack this hash to use it.
+> **NTLM hash significance:** In Windows environments, NTLM hashes can be used directly for authentication without knowing the plaintext password, a technique known as **Pass-the-Hash**. The attacker did not need to crack this hash to use it.
 
 ---
 
@@ -217,7 +217,7 @@ Inside the PowerShell automation script, the attacker found a second set of cred
 | Username | `allan.smith` |
 | Password | `Tr!ckyP@ssw0rd987` |
 
-> Credentials stored inside automation scripts are a common misconfiguration in enterprise environments. IT automation scripts frequently contain hardcoded credentials for service accounts — making them high-value targets once an attacker has read access to a file share.
+> Credentials stored inside automation scripts are a common misconfiguration in enterprise environments. IT automation scripts frequently contain hardcoded credentials for service accounts, making them high-value targets once an attacker has read access to a file share.
 
 ### Step 2 — Move to Second Machine
 
@@ -233,11 +233,11 @@ Hostname: WKSTN-1327
 wsmprovhost.exe
 ```
 
-`wsmprovhost.exe` is the Windows Remote Management (WinRM) host process — its presence as the parent process confirms the attacker accessed WKSTN-1327 via **WinRM remote execution**, using the newly obtained credentials.
+`wsmprovhost.exe` is the Windows Remote Management (WinRM) host process, its presence as the parent process confirms the attacker accessed WKSTN-1327 via **WinRM remote execution**, using the newly obtained credentials.
 
 ### Step 3 — Credential Dumping on Second Machine
 
-After establishing access to WKSTN-1327, the attacker repeated the credential dumping process — extracting credentials from the second machine to continue escalating access toward the domain controller.
+After establishing access to WKSTN-1327, the attacker repeated the credential dumping process, extracting credentials from the second machine to continue escalating access toward the domain controller.
 
 ---
 
@@ -245,9 +245,9 @@ After establishing access to WKSTN-1327, the attacker repeated the credential du
 
 ### DCSync Attack
 
-With domain-level credentials obtained, the attacker performed a **DCSync attack** — a technique that replicates the behavior of a domain controller syncing with another DC, allowing the attacker to request and receive all password hashes from Active Directory without needing direct access to the DC's disk or memory.
+With domain-level credentials obtained, the attacker performed a **DCSync attack**, a technique that replicates the behavior of a domain controller syncing with another DC, allowing the attacker to request and receive all password hashes from Active Directory without needing direct access to the DC's disk or memory.
 
-The attacker effectively obtained **every credential hash in the domain** — including Domain Admin accounts.
+The attacker effectively obtained **every credential hash in the domain**, including Domain Admin accounts.
 
 ### Ransomware Deployment
 
@@ -257,7 +257,7 @@ With full domain control achieved, the attacker downloaded and executed the rans
 ransomboogey.exe
 ```
 
-**Attack objective achieved:** Full domain compromise followed by ransomware deployment — the maximum-impact outcome of this intrusion.
+**Attack objective achieved:** Full domain compromise followed by ransomware deployment, the maximum-impact outcome of this intrusion.
 
 ---
 
@@ -323,7 +323,7 @@ ransomboogey.exe
 
 **Challenge 1 — Distinguishing normal from malicious process activity**
 
-With a large volume of process execution logs, identifying which binaries represented attacker activity — versus legitimate system processes — required understanding what normal Windows process behavior looks like. Knowing that `fodhelper.exe` is a UAC bypass technique, for example, is not obvious without prior study.
+With a large volume of process execution logs, identifying which binaries represented attacker activity versus legitimate system processes required understanding what normal Windows process behavior looks like. Knowing that `fodhelper.exe` is a UAC bypass technique, for example, is not obvious without prior study.
 
 **Resolution:** Built on knowledge from previous capstones and TryHackMe rooms. Pattern recognition developed across Tempest, Boogeyman 1, and Boogeyman 2 accelerated the identification of suspicious processes here. Each investigation compounds into the next.
 
@@ -339,11 +339,11 @@ Following the attacker from the CEO's machine to WKSTN-1327 to the domain contro
 
 1. **Every initial access can escalate to catastrophic impact.** This attack started with one phishing email to one user. Forty-eight hours later, the attacker had dumped every credential hash in the domain and deployed ransomware. The entry point is rarely where the damage ends.
 
-2. **Patient attackers are the most dangerous.** The attacker sat silently in a compromised employee system before striking. Not every compromise announces itself immediately. Threat hunting — proactively searching for attacker presence — is as important as alert response.
+2. **Patient attackers are the most dangerous.** The attacker sat silently in a compromised employee system before striking. Not every compromise announces itself immediately. Threat hunting proactively searching for attacker presence is as important as alert response.
 
 3. **Credentials stored in scripts are a critical vulnerability.** `IT_Automation.ps1` containing `allan.smith`'s credentials was the bridge that enabled lateral movement. Hardcoded credentials in automation scripts are a common, preventable misconfiguration that routinely appears in real breaches.
 
-4. **Every connected system is a target.** WKSTN-1327 was not the attacker's primary objective — but it was the bridge to the domain controller. In an organization, every endpoint is potentially a stepping stone. Security cannot be selective.
+4. **Every connected system is a target.** WKSTN-1327 was not the attacker's primary objective but it was the bridge to the domain controller. In an organization, every endpoint is potentially a stepping stone. Security cannot be selective.
 
 5. **SIEM is the backbone of enterprise investigation.** This entire multi-machine, 48-hour investigation was conducted entirely within Elastic. No additional forensic tools were required. A well-configured SIEM with comprehensive log ingestion makes the difference between an investigation that reaches a conclusion and one that hits a dead end.
 
@@ -370,7 +370,7 @@ Following the attacker from the CEO's machine to WKSTN-1327 to the domain contro
 
 ## Real-World Application
 
-This capstone mirrors the anatomy of a real **ransomware intrusion** — the most common and most damaging type of cyber attack facing organizations today. The full chain documented here — phishing → payload → privilege escalation → credential dumping → lateral movement → domain compromise → ransomware — appears repeatedly in post-incident reports from major ransomware groups.
+This capstone mirrors the anatomy of a real **ransomware intrusion**, the most common and most damaging type of cyber attack facing organizations today. The full chain documented here — phishing → payload → privilege escalation → credential dumping → lateral movement → domain compromise → ransomware appears repeatedly in post-incident reports from major ransomware groups.
 
 Key real-world parallels:
 
